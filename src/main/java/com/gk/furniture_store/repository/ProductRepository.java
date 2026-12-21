@@ -41,5 +41,5 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     Optional<Product> findBySku(String sku);
 
-    Page<Product> findByQuantityLessThanEqualAndStatus(Integer quantity, Pageable pageable);
+    Page<Product> findByQuantityLessThanEqualAndStatus(Integer quantity, Status status, Pageable pageable);
 }

@@ -230,11 +230,11 @@ public class Product {
         return createdAt;
     }
 
-    public SubCategory getSub_category_ud() {
+    public SubCategory getSub_category_id() {
         return subCategoryId;
     }
 
-    public void setSub_category_ud(SubCategory sub_category_id) {
+    public void setSub_category_id(SubCategory sub_category_id) {
         this.subCategoryId = sub_category_id;
     }
 }

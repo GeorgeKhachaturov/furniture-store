@@ -2,6 +2,7 @@ package com.gk.furniture_store.service;
 
 import com.gk.furniture_store.dto.ProductRequest;
 import com.gk.furniture_store.dto.ProductResponse;
+import com.gk.furniture_store.entity.Product;
 import com.gk.furniture_store.entity.Status;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -12,10 +13,10 @@ public interface ProductService {
 
     //// --- Customer methods --- ////
 
-    Page<ProductResponse> getAllProducts(Pageable pageable);
+    Page<Product> getAllProducts(Pageable pageable);
 
     // search filter
-    Page<ProductResponse> searchProducts(String keyword, Pageable pageable);
+    Page<Product> searchProducts(String keyword, Pageable pageable);
 
     ProductResponse getProductById(Long productId);
 
@@ -43,5 +44,11 @@ public interface ProductService {
     void deleteProduct(Long id);
 
     void updateStock(Long productId, Integer quantity);
+
+    void makeDiscount(Long productId, Integer percentageInt);
+
+    void updateDiscount(Long productId, Integer percentageInt);
+
+    void removeDiscount(Long productId);
 
 }
