@@ -24,7 +24,7 @@ public class SubCategory {
 
     @ManyToOne
     @JoinColumn(name = "category_id")
-    private Category category_id;
+    private Category category;
 
     @Enumerated(EnumType.STRING)
     @Column(name="status")
@@ -37,9 +37,9 @@ public class SubCategory {
     public SubCategory() {
     }
 
-    public SubCategory(String name, Category category_id, Status status) {
+    public SubCategory(String name, Category category, Status status) {
         this.name = name;
-        this.category_id = category_id;
+        this.category = category;
         this.status = status;
     }
 
@@ -67,11 +67,11 @@ public class SubCategory {
         return createdAt;
     }
 
-    public Category getCategory_id() {
-        return category_id;
+    public Category getCategory() {
+        return category;
     }
 
-    public void setCategory_id(Category category_id) {
-        this.category_id = category_id;
+    public void setCategory(Category category) {
+        this.category = category;
     }
 }

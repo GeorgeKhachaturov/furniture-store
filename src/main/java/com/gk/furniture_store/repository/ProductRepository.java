@@ -18,9 +18,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     Page<Product> findBySellingPriceBetween(BigDecimal minPrice, BigDecimal maxPrice, Pageable pageable);
 
     @Query("""
-    select s.subCategoryId from Product s
+    select s from Product s
         where s.subCategoryId.name = :subCategoryName
-        order by s.subCategoryId asc
     """)
     Page<Product> findBySubCategoryName(
             @Param("subCategoryName") String subCategoryName, Pageable pageable);
@@ -42,5 +41,5 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     Optional<Product> findBySku(String sku);
 
-    Page<Product> findByQuantityLessThanEqualAndStatus(Integer quantity, Status status, Pageable pageable);
+    Page<Product> findByQuantityLessThanEqualAndStatus(Integer quantity, Pageable pageable);
 }
