@@ -70,7 +70,7 @@ public class Product {
     private BigDecimal heightCm;
 
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST, CascadeType.DETACH})
-    @JoinColumn(name="sub_category_id")
+    @JoinColumn(name="sub_category_id", nullable = false)
     private SubCategory subCategoryId;
 
     @Column(name="color")

@@ -6,12 +6,12 @@ import com.gk.furniture_store.entity.Product;
 import com.gk.furniture_store.entity.Status;
 import com.gk.furniture_store.exception.ResourceNotFoundException;
 import com.gk.furniture_store.repository.ProductRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.util.Optional;
 
 @Service
 public class ProductServiceImpl implements ProductService {
@@ -28,15 +28,21 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public Page<Product> searchProducts(String keyword, Pageable pageable) {
-        return productRepository.search(keyword, pageable);
+    public Page<Product> searchProducts(
+            String keyword,
+            String subCategoryName,
+            String color,
+            BigDecimal minPrice,
+            BigDecimal maxPrice,
+            Pageable pageable) {
+        return productRepository.search(keyword, subCategoryName, color, minPrice, maxPrice, pageable);
     }
 
     @Override
     public ProductResponse getProductById(Long productId) {
         Product tempProduct = productRepository.findById(productId)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found: " + productId));
-        ProductResponse response = new ProductResponse(
+        ProductResponse productResponse = new ProductResponse(
                 tempProduct.getId(),
                 tempProduct.getName(),
                 tempProduct.getSku(),
@@ -54,21 +60,21 @@ public class ProductServiceImpl implements ProductService {
                 tempProduct.getStatus()
         );
 
-        return response;
+        return productResponse;
     }
 
     @Override
-    public Page<ProductResponse> getProductsByPriceRange(BigDecimal minPrice, BigDecimal maxPrice, Pageable pageable) {
-        return null;
+    public Page<Product> getProductsByPriceRange(BigDecimal minPrice, BigDecimal maxPrice, Pageable pageable) {
+        return productRepository.findBySellingPriceBetween(minPrice, maxPrice, pageable);
     }
 
     @Override
-    public Page<ProductResponse> getProductsByColor(String color, Pageable pageable) {
-        return null;
+    public Page<Product> getProductsByColor(String color, Pageable pageable) {
+        return productRepository.findByColor(color, pageable);
     }
 
     @Override
-    public Page<ProductResponse> getProductsBySubCategoryName(String subCategoryName, Pageable pageable) {
+    public Page<Product> getProductsBySubCategoryName(String subCategoryName, Pageable pageable) {
         return null;
     }
 
@@ -83,41 +89,49 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Transactional
     public ProductResponse createProduct(ProductRequest request) {
         return null;
     }
 
     @Override
+    @Transactional
     public ProductResponse updateProduct(Long id, ProductRequest request) {
         return null;
     }
 
     @Override
+    @Transactional
     public ProductResponse updateProductStatus(Long id, Status status) {
         return null;
     }
 
     @Override
+    @Transactional
     public void deleteProduct(Long id) {
 
     }
 
     @Override
+    @Transactional
     public void updateStock(Long productId, Integer quantity) {
 
     }
 
     @Override
+    @Transactional
     public void makeDiscount(Long productId, Integer percentageInt) {
 
     }
 
     @Override
+    @Transactional
     public void updateDiscount(Long productId, Integer percentageInt) {
 
     }
 
     @Override
+    @Transactional
     public void removeDiscount(Long productId) {
 
     }

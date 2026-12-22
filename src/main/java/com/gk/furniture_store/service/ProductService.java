@@ -16,17 +16,22 @@ public interface ProductService {
     Page<Product> getAllProducts(Pageable pageable);
 
     // search filter
-    Page<Product> searchProducts(String keyword, Pageable pageable);
+    Page<Product> searchProducts(String keyword,
+                                 String subCategoryName,
+                                 String color,
+                                 BigDecimal minPrice,
+                                 BigDecimal maxPrice,
+                                 Pageable pageable);
 
     ProductResponse getProductById(Long productId);
 
     // price filter
-    Page<ProductResponse> getProductsByPriceRange(BigDecimal minPrice, BigDecimal maxPrice, Pageable pageable);
+    Page<Product> getProductsByPriceRange(BigDecimal minPrice, BigDecimal maxPrice, Pageable pageable);
 
     // color filter
-    Page<ProductResponse> getProductsByColor(String color, Pageable pageable);
+    Page<Product> getProductsByColor(String color, Pageable pageable);
 
-    Page<ProductResponse> getProductsBySubCategoryName(String subCategoryName, Pageable pageable);
+    Page<Product> getProductsBySubCategoryName(String subCategoryName, Pageable pageable);
 
     //// --- Admin methods --- ////
 

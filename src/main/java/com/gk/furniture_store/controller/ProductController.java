@@ -10,9 +10,16 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
 @RestController
 @RequestMapping("/api/products")
 public class ProductController {
+
+    private static final Set<String> SORTABLE = Set.of("name", "sellingPrice", "subCategoryName", "color");
 
     private final ProductService productService;
 
@@ -24,21 +31,25 @@ public class ProductController {
     public Page<Product> getProducts(
             @RequestParam(value = "pageNo", defaultValue = "0") int pageNo,
             @RequestParam(value = "pageSize", defaultValue = "5") int pageSize,
-            @RequestParam(value = "sortBy", defaultValue = "id") String sortBy
+            @RequestParam(value = "sortBy", defaultValue = "id") String sortBy,
+            @RequestParam(value = "direction", defaultValue = "ASC") String direction,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String subCategoryName,
+            @RequestParam(required = false) String color,
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice
     ) {
-        Pageable pageable = PageRequest.of(pageNo, pageSize, Sort.by(sortBy));
-        return productService.getAllProducts(pageable);
-    }
 
-    @GetMapping("/search")
-    public Page<Product> searchProduct(
-            @RequestParam(value = "keyword", defaultValue = "") String keyword,
-            @RequestParam(value = "pageNo", defaultValue = "0") int pageNo,
-            @RequestParam(value = "pageSize", defaultValue = "5") int pageSize,
-            @RequestParam(value = "sortBy", defaultValue = "id") String sortBy
-    ) {
-        Pageable pageable = PageRequest.of(pageNo, pageSize, Sort.by(sortBy));
-        return productService.searchProducts(keyword, pageable);
+        if (!SORTABLE.contains(sortBy)) {
+            sortBy = "id";
+        }
+
+        Sort sort = direction.equalsIgnoreCase("asc")
+                ? Sort.by(sortBy).ascending()
+                : Sort.by(sortBy).descending();
+
+        Pageable pageable = PageRequest.of(pageNo, pageSize, sort);
+        return productService.searchProducts(keyword, subCategoryName, color, minPrice, maxPrice, pageable);
     }
 
     @GetMapping("/{productId}")

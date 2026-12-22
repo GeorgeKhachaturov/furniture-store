@@ -28,12 +28,22 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     @Query("""
     select s from Product s
-        where LOWER(s.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
+        where (:keyword is null
+            or LOWER(s.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
             or LOWER(s.brand) LIKE LOWER(CONCAT('%', :keyword, '%'))
-            or LOWER(s.description) LIKE LOWER(CONCAT('%', :keyword, '%'))
+            or LOWER(s.description) LIKE LOWER(CONCAT('%', :keyword, '%')))
+          and (:subCategoryName is null or LOWER(s.subCategoryId.name) = LOWER(:subCategoryName))
+          and (:color is null or LOWER(s.color) = LOWER(:color))
+          and (:minPrice is null or s.sellingPrice >= :minPrice)
+          and (:maxPrice is null or s.sellingPrice <= :maxPrice)
+          and (s.status = com.gk.furniture_store.entity.Status.ACTIVE)
     """)
     Page<Product> search(
             @Param("keyword") String keyword,
+            @Param("subCategoryName") String subCategoryName,
+            @Param("color") String color,
+            @Param("minPrice") BigDecimal minPrice,
+            @Param("maxPrice") BigDecimal maxPrice,
             Pageable pageable
     );
 
