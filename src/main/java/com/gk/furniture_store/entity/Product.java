@@ -28,6 +28,7 @@ public class Product {
     private String sku;
 
     @Column(name="description")
+    @NotBlank
     @Size(min=20, max=200, message = "description must be between 20 and 200 characters")
     private String description;
 
@@ -93,7 +94,7 @@ public class Product {
     public Product() {
     }
 
-    public Product(String name, String sku, String description, String brand, BigDecimal purchaseCost, BigDecimal sellingPrice, Integer discount, BigDecimal weightKg, BigDecimal lengthCm, BigDecimal widthCm, BigDecimal heightCm, SubCategory subCategoryId, String color, Status status) {
+    public Product(String name, String sku, String description, String brand, BigDecimal purchaseCost, BigDecimal sellingPrice, Integer discount, BigDecimal weightKg, BigDecimal lengthCm, BigDecimal widthCm, BigDecimal heightCm, SubCategory subCategoryId, String color, Status status, Integer quantity) {
         this.name = name;
         this.sku = sku;
         this.description = description;
@@ -108,6 +109,7 @@ public class Product {
         this.subCategoryId = subCategoryId;
         this.color = color;
         this.status = status;
+        this.quantity = quantity;
     }
 
     public Long getId() {

@@ -1,9 +1,12 @@
 package com.gk.furniture_store.controller;
 
+import com.gk.furniture_store.dto.ProductRequest;
 import com.gk.furniture_store.dto.ProductResponse;
 import com.gk.furniture_store.entity.Product;
+import com.gk.furniture_store.entity.Status;
 import com.gk.furniture_store.repository.ProductRepository;
 import com.gk.furniture_store.service.ProductService;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -19,7 +22,7 @@ import java.util.Set;
 @RequestMapping("/api/products")
 public class ProductController {
 
-    private static final Set<String> SORTABLE = Set.of("name", "sellingPrice", "subCategoryName", "color");
+    private static final Set<String> SORTABLE = Set.of("name", "sellingPrice", "color");
 
     private final ProductService productService;
 
@@ -57,4 +60,26 @@ public class ProductController {
         return productService.getProductById(productId);
     }
 
+    // Admin Functionality
+
+    @GetMapping("/sku/{sku}")
+    public ProductResponse getProductBySku(@PathVariable String sku) {
+        return productService.getProductBySku(sku);
+    }
+
+    @GetMapping("/inventory/low-stock")
+    public Page<Product> getLowStockProducts(
+            @RequestParam(value = "pageNo", defaultValue = "0") int pageNo,
+            @RequestParam(value = "pageSize", defaultValue = "3") int pageSize,
+            @RequestParam(value = "status", defaultValue = "ACTIVE") Status status,
+            @RequestParam(value = "quantity", defaultValue = "5") Integer quantity
+    ) {
+        Pageable pageable = PageRequest.of(pageNo, pageSize);
+        return productService.getLowStockProducts(quantity, status, pageable);
+    }
+
+    @PostMapping
+    public ProductResponse createNewProduct(@Valid @RequestBody ProductRequest request) {
+        return productService.createProduct(request);
+    }
 }
