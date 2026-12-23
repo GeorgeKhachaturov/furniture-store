@@ -20,5 +20,6 @@ public record ProductResponse(
         BigDecimal heightCm,
         SubCategory subCategoryId,
         String color,
-        Status status) {
+        Status status,
+        Integer quantity) {
 }

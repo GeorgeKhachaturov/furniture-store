@@ -82,4 +82,31 @@ public class ProductController {
     public ProductResponse createNewProduct(@Valid @RequestBody ProductRequest request) {
         return productService.createProduct(request);
     }
+
+    @PutMapping("/{productId}")
+    public ProductResponse updateProduct(@Valid @RequestBody ProductRequest request, @PathVariable Long productId) {
+        return productService.updateProduct(productId, request);
+    }
+
+    @PatchMapping("/status/{productId}")
+    public ProductResponse updateProductStatus(@PathVariable Long productId, @RequestParam("status") Status status) {
+        return productService.updateProductStatus(productId, status);
+    }
+
+    @DeleteMapping("/{productId}")
+    public void deleteProduct(@PathVariable Long productId) {
+        productService.deleteProduct(productId);
+    }
+
+    @PatchMapping("/inventory/stock/{productId}")
+    public void updateStock(@PathVariable Long productId, @RequestParam("quantity") Integer quantity) {
+        productService.updateStock(productId, quantity);
+    }
+
+    // discount endpoints
+
+    @PostMapping("/{productId}/discount")
+    public ProductResponse makeDiscount(@PathVariable Long productId, @RequestParam("percentage") Integer percentage) {
+        return productService.makeDiscount(productId, percentage);
+    }
 }

@@ -25,20 +25,12 @@ public interface ProductService {
 
     ProductResponse getProductById(Long productId);
 
-    // price filter
-    Page<Product> getProductsByPriceRange(BigDecimal minPrice, BigDecimal maxPrice, Pageable pageable);
-
-    // color filter
-    Page<Product> getProductsByColor(String color, Pageable pageable);
-
-    Page<Product> getProductsBySubCategoryName(String subCategoryName, Pageable pageable);
-
     //// --- Admin methods --- ////
 
     ProductResponse getProductBySku(String sku);
 
     // get products whose quantity are less that number provided
-    Page<ProductResponse> getLowStockProducts(Integer quantity, Pageable pageable);
+    Page<Product> getLowStockProducts(Integer quantity, Status status, Pageable pageable);
 
     ProductResponse createProduct(ProductRequest request);
 
@@ -50,10 +42,10 @@ public interface ProductService {
 
     void updateStock(Long productId, Integer quantity);
 
-    void makeDiscount(Long productId, Integer percentageInt);
+    ProductResponse makeDiscount(Long productId, Integer percentageInt);
 
-    void updateDiscount(Long productId, Integer percentageInt);
+    ProductResponse updateDiscount(Long productId, Integer percentageInt);
 
-    void removeDiscount(Long productId);
+    ProductResponse removeDiscount(Long productId);
 
 }

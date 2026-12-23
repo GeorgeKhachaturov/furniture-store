@@ -4,23 +4,30 @@ import com.gk.furniture_store.dto.ProductRequest;
 import com.gk.furniture_store.dto.ProductResponse;
 import com.gk.furniture_store.entity.Product;
 import com.gk.furniture_store.entity.Status;
+import com.gk.furniture_store.entity.SubCategory;
 import com.gk.furniture_store.exception.ResourceNotFoundException;
 import com.gk.furniture_store.repository.ProductRepository;
+import com.gk.furniture_store.repository.SubCategoryRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import javax.sound.midi.Soundbank;
 import java.math.BigDecimal;
 
 @Service
 public class ProductServiceImpl implements ProductService {
 
     private final ProductRepository productRepository;
+    private final SubCategoryRepository subCategoryRepository;
 
-    public ProductServiceImpl(ProductRepository productRepository) {
+    public ProductServiceImpl(ProductRepository productRepository, SubCategoryRepository subCategoryRepository) {
         this.productRepository = productRepository;
+        this.subCategoryRepository = subCategoryRepository;
     }
+
+    // Customer Functionality
 
     @Override
     public Page<Product> getAllProducts(Pageable pageable) {
@@ -41,7 +48,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public ProductResponse getProductById(Long productId) {
         Product tempProduct = productRepository.findById(productId)
-                .orElseThrow(() -> new ResourceNotFoundException("Product not found: " + productId));
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + productId));
         ProductResponse productResponse = new ProductResponse(
                 tempProduct.getId(),
                 tempProduct.getName(),
@@ -57,82 +64,221 @@ public class ProductServiceImpl implements ProductService {
                 tempProduct.getHeightCm(),
                 tempProduct.getSub_category_id(),
                 tempProduct.getColor(),
-                tempProduct.getStatus()
+                tempProduct.getStatus(),
+                tempProduct.getQuantity()
+        );
+
+        return productResponse;
+    }
+
+    // Admin Functionality
+
+    @Override
+    public ProductResponse getProductBySku(String sku) {
+        Product tempProduct = productRepository.findBySku(sku)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with sku: " + sku));
+        ProductResponse productResponse = new ProductResponse(
+                tempProduct.getId(),
+                tempProduct.getName(),
+                tempProduct.getSku(),
+                tempProduct.getDescription(),
+                tempProduct.getBrand(),
+                tempProduct.getPurchaseCost(),
+                tempProduct.getSellingPrice(),
+                tempProduct.getDiscount(),
+                tempProduct.getWeightKg(),
+                tempProduct.getLengthCm(),
+                tempProduct.getWidthCm(),
+                tempProduct.getHeightCm(),
+                tempProduct.getSub_category_id(),
+                tempProduct.getColor(),
+                tempProduct.getStatus(),
+                tempProduct.getQuantity()
         );
 
         return productResponse;
     }
 
     @Override
-    public Page<Product> getProductsByPriceRange(BigDecimal minPrice, BigDecimal maxPrice, Pageable pageable) {
-        return productRepository.findBySellingPriceBetween(minPrice, maxPrice, pageable);
-    }
-
-    @Override
-    public Page<Product> getProductsByColor(String color, Pageable pageable) {
-        return productRepository.findByColor(color, pageable);
-    }
-
-    @Override
-    public Page<Product> getProductsBySubCategoryName(String subCategoryName, Pageable pageable) {
-        return null;
-    }
-
-    @Override
-    public ProductResponse getProductBySku(String sku) {
-        return null;
-    }
-
-    @Override
-    public Page<ProductResponse> getLowStockProducts(Integer quantity, Pageable pageable) {
-        return null;
+    public Page<Product> getLowStockProducts(Integer quantity, Status status, Pageable pageable) {
+        return productRepository.findByQuantityLessThanEqualAndStatus(quantity, status, pageable);
     }
 
     @Override
     @Transactional
     public ProductResponse createProduct(ProductRequest request) {
-        return null;
+        SubCategory subCategory = subCategoryRepository.findById(request.subCategoryId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "SubCategory not found with id: " + request.subCategoryId()));
+
+        Product newProduct = new Product(
+                request.name(), request.sku(), request.description(), request.brand(), request.purchaseCost(),
+                request.sellingPrice(), request.discount(), request.weightKg(), request.lengthCm(), request.widthCm(),
+                request.heightCm(), subCategory, request.color(), request.status(), request.quantity()
+        );
+
+        productRepository.save(newProduct);
+        ProductResponse productResponse = new ProductResponse(
+                newProduct.getId(),
+                newProduct.getName(),
+                newProduct.getSku(),
+                newProduct.getDescription(),
+                newProduct.getBrand(),
+                newProduct.getPurchaseCost(),
+                newProduct.getSellingPrice(),
+                newProduct.getDiscount(),
+                newProduct.getWeightKg(),
+                newProduct.getLengthCm(),
+                newProduct.getWidthCm(),
+                newProduct.getHeightCm(),
+                newProduct.getSub_category_id(),
+                newProduct.getColor(),
+                newProduct.getStatus(),
+                newProduct.getQuantity()
+        );
+
+        return productResponse;
     }
 
     @Override
     @Transactional
     public ProductResponse updateProduct(Long id, ProductRequest request) {
-        return null;
+        Product tempProduct = productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
+        tempProduct.setName(request.name());
+        tempProduct.setSku(request.sku());
+        tempProduct.setDescription(request.description());
+        tempProduct.setBrand(request.brand());
+        tempProduct.setPurchaseCost(request.purchaseCost());
+        tempProduct.setSellingPrice(request.sellingPrice());
+        tempProduct.setDiscount(request.discount());
+        tempProduct.setWeightKg(request.weightKg());
+        tempProduct.setLengthCm(request.lengthCm());
+        tempProduct.setWidthCm(request.widthCm());
+        tempProduct.setHeightCm(request.heightCm());
+
+        SubCategory tempSubCategory = subCategoryRepository.findById(request.subCategoryId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "SubCategory not found with id: " + request.subCategoryId()));
+
+        tempProduct.setSub_category_id(tempSubCategory);
+        tempProduct.setColor(request.color());
+        tempProduct.setStatus(request.status());
+        tempProduct.setQuantity(request.quantity());
+
+        productRepository.save(tempProduct);
+
+        ProductResponse productResponse = new ProductResponse(
+                tempProduct.getId(),
+                tempProduct.getName(),
+                tempProduct.getSku(),
+                tempProduct.getDescription(),
+                tempProduct.getBrand(),
+                tempProduct.getPurchaseCost(),
+                tempProduct.getSellingPrice(),
+                tempProduct.getDiscount(),
+                tempProduct.getWeightKg(),
+                tempProduct.getLengthCm(),
+                tempProduct.getWidthCm(),
+                tempProduct.getHeightCm(),
+                tempProduct.getSub_category_id(),
+                tempProduct.getColor(),
+                tempProduct.getStatus(),
+                tempProduct.getQuantity()
+        );
+
+        return productResponse;
     }
 
     @Override
     @Transactional
     public ProductResponse updateProductStatus(Long id, Status status) {
-        return null;
+        Product tempProduct = productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
+        tempProduct.setStatus(status);
+        productRepository.save(tempProduct);
+
+        ProductResponse productResponse = new ProductResponse(
+                tempProduct.getId(),
+                tempProduct.getName(),
+                tempProduct.getSku(),
+                tempProduct.getDescription(),
+                tempProduct.getBrand(),
+                tempProduct.getPurchaseCost(),
+                tempProduct.getSellingPrice(),
+                tempProduct.getDiscount(),
+                tempProduct.getWeightKg(),
+                tempProduct.getLengthCm(),
+                tempProduct.getWidthCm(),
+                tempProduct.getHeightCm(),
+                tempProduct.getSub_category_id(),
+                tempProduct.getColor(),
+                tempProduct.getStatus(),
+                tempProduct.getQuantity()
+        );
+
+        return productResponse;
     }
 
     @Override
     @Transactional
     public void deleteProduct(Long id) {
-
+        productRepository.deleteById(id);
     }
 
     @Override
     @Transactional
     public void updateStock(Long productId, Integer quantity) {
-
+        Product tempProduct = productRepository.findById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + productId));
+        tempProduct.setQuantity(quantity);
+        productRepository.save(tempProduct);
     }
 
     @Override
     @Transactional
-    public void makeDiscount(Long productId, Integer percentageInt) {
+    public ProductResponse makeDiscount(Long productId, Integer percentageInt) {
+        Product tempProduct = productRepository.findById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + productId));
+        tempProduct.setDiscount(percentageInt);
 
+        BigDecimal discount = tempProduct.getSellingPrice().multiply(BigDecimal.valueOf(percentageInt)).movePointLeft(2);
+        BigDecimal priceAfterDiscount = tempProduct.getSellingPrice().subtract(discount);
+
+        tempProduct.setSellingPrice(priceAfterDiscount);
+        productRepository.save(tempProduct);
+
+        ProductResponse productResponse = new ProductResponse(
+                tempProduct.getId(),
+                tempProduct.getName(),
+                tempProduct.getSku(),
+                tempProduct.getDescription(),
+                tempProduct.getBrand(),
+                tempProduct.getPurchaseCost(),
+                tempProduct.getSellingPrice(),
+                tempProduct.getDiscount(),
+                tempProduct.getWeightKg(),
+                tempProduct.getLengthCm(),
+                tempProduct.getWidthCm(),
+                tempProduct.getHeightCm(),
+                tempProduct.getSub_category_id(),
+                tempProduct.getColor(),
+                tempProduct.getStatus(),
+                tempProduct.getQuantity()
+        );
+
+        return productResponse;
     }
 
     @Override
     @Transactional
-    public void updateDiscount(Long productId, Integer percentageInt) {
-
+    public ProductResponse updateDiscount(Long productId, Integer percentageInt) {
+        return null;
     }
 
     @Override
     @Transactional
-    public void removeDiscount(Long productId) {
-
+    public ProductResponse removeDiscount(Long productId) {
+        return null;
     }
 }
