@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import javax.sound.midi.Soundbank;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 @Service
 public class ProductServiceImpl implements ProductService {
@@ -273,12 +274,90 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional
     public ProductResponse updateDiscount(Long productId, Integer percentageInt) {
-        return null;
+        Product tempProduct = productRepository.findById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Product not found with id: " + productId));
+
+        BigDecimal originalPrice = tempProduct.getSellingPrice()
+                .divide(
+                        BigDecimal.ONE.subtract(
+                                BigDecimal.valueOf(tempProduct.getDiscount()).movePointLeft(2)
+                        ),
+                        2,
+                        RoundingMode.HALF_UP
+                );
+
+        BigDecimal newDiscountedPrice = originalPrice.multiply(
+                BigDecimal.ONE.subtract(
+                        BigDecimal.valueOf(percentageInt).movePointLeft(2)
+                )
+        );
+
+        tempProduct.setSellingPrice(newDiscountedPrice);
+        tempProduct.setDiscount(percentageInt);
+
+        productRepository.save(tempProduct);
+
+        ProductResponse productResponse = new ProductResponse(
+                tempProduct.getId(),
+                tempProduct.getName(),
+                tempProduct.getSku(),
+                tempProduct.getDescription(),
+                tempProduct.getBrand(),
+                tempProduct.getPurchaseCost(),
+                tempProduct.getSellingPrice(),
+                tempProduct.getDiscount(),
+                tempProduct.getWeightKg(),
+                tempProduct.getLengthCm(),
+                tempProduct.getWidthCm(),
+                tempProduct.getHeightCm(),
+                tempProduct.getSub_category_id(),
+                tempProduct.getColor(),
+                tempProduct.getStatus(),
+                tempProduct.getQuantity()
+        );
+
+        return productResponse;
     }
 
     @Override
     @Transactional
     public ProductResponse removeDiscount(Long productId) {
-        return null;
+        Product tempProduct = productRepository.findById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + productId));
+
+        BigDecimal originalPrice = tempProduct.getSellingPrice()
+                .divide(
+                        BigDecimal.ONE.subtract(
+                                BigDecimal.valueOf(tempProduct.getDiscount())
+                                        .movePointLeft(2)
+                        ),
+                        2,
+                        RoundingMode.HALF_UP
+                );
+        tempProduct.setSellingPrice(originalPrice);
+        tempProduct.setDiscount(0);
+        productRepository.save(tempProduct);
+
+        ProductResponse productResponse = new ProductResponse(
+                tempProduct.getId(),
+                tempProduct.getName(),
+                tempProduct.getSku(),
+                tempProduct.getDescription(),
+                tempProduct.getBrand(),
+                tempProduct.getPurchaseCost(),
+                tempProduct.getSellingPrice(),
+                tempProduct.getDiscount(),
+                tempProduct.getWeightKg(),
+                tempProduct.getLengthCm(),
+                tempProduct.getWidthCm(),
+                tempProduct.getHeightCm(),
+                tempProduct.getSub_category_id(),
+                tempProduct.getColor(),
+                tempProduct.getStatus(),
+                tempProduct.getQuantity()
+        );
+
+        return productResponse;
     }
 }

@@ -109,4 +109,16 @@ public class ProductController {
     public ProductResponse makeDiscount(@PathVariable Long productId, @RequestParam("percentage") Integer percentage) {
         return productService.makeDiscount(productId, percentage);
     }
+
+    @DeleteMapping("/{productId}/discount")
+    public ProductResponse removeDiscount(@PathVariable Long productId) {
+        return productService.removeDiscount(productId);
+    }
+
+    @PutMapping("/{productId}/discount")
+    public ProductResponse updateDiscount(
+            @PathVariable Long productId,
+            @RequestParam Integer percentage) {
+        return productService.updateDiscount(productId, percentage);
+    }
 }
