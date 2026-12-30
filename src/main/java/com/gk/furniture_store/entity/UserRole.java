@@ -1,6 +1,12 @@
 package com.gk.furniture_store.entity;
 
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+
 public enum UserRole {
     ADMIN,
-    USER
+    USER;
+
+    public SimpleGrantedAuthority toAuthority() {
+        return new SimpleGrantedAuthority("ROLE_" + this.name());
+    }
 }
