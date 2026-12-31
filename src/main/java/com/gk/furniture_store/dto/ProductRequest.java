@@ -36,6 +36,10 @@ public record ProductRequest(
         @Min(1)
         BigDecimal sellingPrice,
 
+        @Column(name="original_price")
+        @Min(1)
+        BigDecimal originalPrice,
+
         Integer discount,
 
         @NotNull(message = "Amount is required")

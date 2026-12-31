@@ -47,6 +47,10 @@ public class Product {
     @Min(1)
     private BigDecimal sellingPrice;
 
+    @Column(name="original_price")
+    @Min(1)
+    private BigDecimal originalPrice;
+
     @Column(name="discount")
     private Integer discount = 0;
 
@@ -94,13 +98,14 @@ public class Product {
     public Product() {
     }
 
-    public Product(String name, String sku, String description, String brand, BigDecimal purchaseCost, BigDecimal sellingPrice, Integer discount, BigDecimal weightKg, BigDecimal lengthCm, BigDecimal widthCm, BigDecimal heightCm, SubCategory subCategoryId, String color, Status status, Integer quantity) {
+    public Product(String name, String sku, String description, String brand, BigDecimal purchaseCost, BigDecimal sellingPrice, BigDecimal originalPrice, Integer discount, BigDecimal weightKg, BigDecimal lengthCm, BigDecimal widthCm, BigDecimal heightCm, SubCategory subCategoryId, String color, Status status, Integer quantity) {
         this.name = name;
         this.sku = sku;
         this.description = description;
         this.brand = brand;
         this.purchaseCost = purchaseCost;
         this.sellingPrice = sellingPrice;
+        this.originalPrice = originalPrice;
         this.discount = discount;
         this.weightKg = weightKg;
         this.lengthCm = lengthCm;
@@ -162,6 +167,14 @@ public class Product {
 
     public void setSellingPrice(BigDecimal sellingPrice) {
         this.sellingPrice = sellingPrice;
+    }
+
+    public BigDecimal getOriginalPrice() {
+        return originalPrice;
+    }
+
+    public void setOriginalPrice(BigDecimal originalPrice) {
+        this.originalPrice = originalPrice;
     }
 
     public Integer getDiscount() {

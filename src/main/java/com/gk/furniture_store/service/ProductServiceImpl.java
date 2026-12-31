@@ -58,6 +58,7 @@ public class ProductServiceImpl implements ProductService {
                 tempProduct.getBrand(),
                 tempProduct.getPurchaseCost(),
                 tempProduct.getSellingPrice(),
+                tempProduct.getOriginalPrice(),
                 tempProduct.getDiscount(),
                 tempProduct.getWeightKg(),
                 tempProduct.getLengthCm(),
@@ -86,6 +87,7 @@ public class ProductServiceImpl implements ProductService {
                 tempProduct.getBrand(),
                 tempProduct.getPurchaseCost(),
                 tempProduct.getSellingPrice(),
+                tempProduct.getOriginalPrice(),
                 tempProduct.getDiscount(),
                 tempProduct.getWeightKg(),
                 tempProduct.getLengthCm(),
@@ -114,7 +116,7 @@ public class ProductServiceImpl implements ProductService {
 
         Product newProduct = new Product(
                 request.name(), request.sku(), request.description(), request.brand(), request.purchaseCost(),
-                request.sellingPrice(), request.discount(), request.weightKg(), request.lengthCm(), request.widthCm(),
+                request.sellingPrice(), request.originalPrice(), request.discount(), request.weightKg(), request.lengthCm(), request.widthCm(),
                 request.heightCm(), subCategory, request.color(), request.status(), request.quantity()
         );
 
@@ -127,6 +129,7 @@ public class ProductServiceImpl implements ProductService {
                 newProduct.getBrand(),
                 newProduct.getPurchaseCost(),
                 newProduct.getSellingPrice(),
+                newProduct.getOriginalPrice(),
                 newProduct.getDiscount(),
                 newProduct.getWeightKg(),
                 newProduct.getLengthCm(),
@@ -177,6 +180,7 @@ public class ProductServiceImpl implements ProductService {
                 tempProduct.getBrand(),
                 tempProduct.getPurchaseCost(),
                 tempProduct.getSellingPrice(),
+                tempProduct.getOriginalPrice(),
                 tempProduct.getDiscount(),
                 tempProduct.getWeightKg(),
                 tempProduct.getLengthCm(),
@@ -207,6 +211,7 @@ public class ProductServiceImpl implements ProductService {
                 tempProduct.getBrand(),
                 tempProduct.getPurchaseCost(),
                 tempProduct.getSellingPrice(),
+                tempProduct.getOriginalPrice(),
                 tempProduct.getDiscount(),
                 tempProduct.getWeightKg(),
                 tempProduct.getLengthCm(),
@@ -236,15 +241,27 @@ public class ProductServiceImpl implements ProductService {
         productRepository.save(tempProduct);
     }
 
+    // discount functionality
+
     @Override
     @Transactional
     public ProductResponse makeDiscount(Long productId, Integer percentageInt) {
+        if (percentageInt == null || percentageInt < 0 || percentageInt > 100) {
+            throw new IllegalArgumentException("Discount must be between 0 and 100");
+        }
+
         Product tempProduct = productRepository.findById(productId)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + productId));
         tempProduct.setDiscount(percentageInt);
 
-        BigDecimal discount = tempProduct.getSellingPrice().multiply(BigDecimal.valueOf(percentageInt)).movePointLeft(2);
-        BigDecimal priceAfterDiscount = tempProduct.getSellingPrice().subtract(discount);
+        BigDecimal originalPrice = tempProduct.getOriginalPrice();
+
+        // converting percentage rate into decimal
+        BigDecimal percentageRate = BigDecimal.valueOf(percentageInt).divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP);
+
+        // calculating discount amount and subtracting from original amount
+        BigDecimal discountAmount = originalPrice.multiply(percentageRate);
+        BigDecimal priceAfterDiscount = originalPrice.subtract(discountAmount).setScale(2, RoundingMode.HALF_UP);
 
         tempProduct.setSellingPrice(priceAfterDiscount);
         productRepository.save(tempProduct);
@@ -257,6 +274,7 @@ public class ProductServiceImpl implements ProductService {
                 tempProduct.getBrand(),
                 tempProduct.getPurchaseCost(),
                 tempProduct.getSellingPrice(),
+                tempProduct.getOriginalPrice(),
                 tempProduct.getDiscount(),
                 tempProduct.getWeightKg(),
                 tempProduct.getLengthCm(),
@@ -274,50 +292,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional
     public ProductResponse updateDiscount(Long productId, Integer percentageInt) {
-        Product tempProduct = productRepository.findById(productId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Product not found with id: " + productId));
-
-        BigDecimal originalPrice = tempProduct.getSellingPrice()
-                .divide(
-                        BigDecimal.ONE.subtract(
-                                BigDecimal.valueOf(tempProduct.getDiscount()).movePointLeft(2)
-                        ),
-                        2,
-                        RoundingMode.HALF_UP
-                );
-
-        BigDecimal newDiscountedPrice = originalPrice.multiply(
-                BigDecimal.ONE.subtract(
-                        BigDecimal.valueOf(percentageInt).movePointLeft(2)
-                )
-        );
-
-        tempProduct.setSellingPrice(newDiscountedPrice);
-        tempProduct.setDiscount(percentageInt);
-
-        productRepository.save(tempProduct);
-
-        ProductResponse productResponse = new ProductResponse(
-                tempProduct.getId(),
-                tempProduct.getName(),
-                tempProduct.getSku(),
-                tempProduct.getDescription(),
-                tempProduct.getBrand(),
-                tempProduct.getPurchaseCost(),
-                tempProduct.getSellingPrice(),
-                tempProduct.getDiscount(),
-                tempProduct.getWeightKg(),
-                tempProduct.getLengthCm(),
-                tempProduct.getWidthCm(),
-                tempProduct.getHeightCm(),
-                tempProduct.getSub_category_id(),
-                tempProduct.getColor(),
-                tempProduct.getStatus(),
-                tempProduct.getQuantity()
-        );
-
-        return productResponse;
+        return makeDiscount(productId, percentageInt);
     }
 
     @Override
@@ -326,16 +301,7 @@ public class ProductServiceImpl implements ProductService {
         Product tempProduct = productRepository.findById(productId)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + productId));
 
-        BigDecimal originalPrice = tempProduct.getSellingPrice()
-                .divide(
-                        BigDecimal.ONE.subtract(
-                                BigDecimal.valueOf(tempProduct.getDiscount())
-                                        .movePointLeft(2)
-                        ),
-                        2,
-                        RoundingMode.HALF_UP
-                );
-        tempProduct.setSellingPrice(originalPrice);
+        tempProduct.setSellingPrice(tempProduct.getOriginalPrice());
         tempProduct.setDiscount(0);
         productRepository.save(tempProduct);
 
@@ -347,6 +313,7 @@ public class ProductServiceImpl implements ProductService {
                 tempProduct.getBrand(),
                 tempProduct.getPurchaseCost(),
                 tempProduct.getSellingPrice(),
+                tempProduct.getOriginalPrice(),
                 tempProduct.getDiscount(),
                 tempProduct.getWeightKg(),
                 tempProduct.getLengthCm(),
